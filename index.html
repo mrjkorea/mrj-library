@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mr. Jay's Library</title>
+<meta name="description" content="Mr. Jay's Library: walk around a cozy 3D reading room and pick a reading level.">
+<meta name="theme-color" content="#3a210f">
+<link rel="stylesheet" href="assets/library3d.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 14c8-3 16-3 24 3v36c-8-6-16-6-24-3z' fill='%23f3e1bd'/%3E%3Cpath d='M56 14c-8-3-16-3-24 3v36c8-6 16-6 24-3z' fill='%23ffd77a'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="ui3d">
+  <div id="scene3d" aria-hidden="true"></div>
+  <div id="loading" class="x-loading" aria-hidden="true"><span>Opening the library…</span></div>
+  <h1 class="x-sr">Mr. Jay's Library</h1>
+  <div class="x-hud" role="navigation" aria-label="Library controls">
+    <button class="x-btn" id="x-home" type="button" aria-label="Home: back to the entrance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span class="lbl">Home</span></button>
+    <span class="sp"></span>
+    <button class="x-btn" id="x-surprise" type="button" aria-label="Surprise me: pick a level for me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z" fill="currentColor"/></svg><span class="lbl">Surprise me</span></button>
+    <button class="x-btn" id="x-phonics" type="button" aria-label="Phonics nook: decodable books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V9a6 6 0 0 1 12 0v12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14.5" cy="14" r="1.2" fill="currentColor"/></svg><span class="lbl">Phonics</span></button>
+    <button class="x-btn" id="x-sound" type="button" aria-pressed="false" aria-label="Music and sound are off. Turn them on"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="2"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="lbl">Sound off</span></button>
+  </div>
+
+  <div class="x-entry" id="x-entry">
+    <p class="x-title" aria-hidden="true">Mr. Jay's Library</p>
+    <div class="x-card">
+      <a class="x-cont" id="x-cont" href="#"></a>
+      <button class="x-enter" id="x-enter" type="button">Enter the library <span aria-hidden="true">›</span></button>
+    </div>
+    <p class="x-under">Pick a level, or ask your teacher which shelf is yours.</p>
+  </div>
+
+  <div class="x-tip" id="x-tip" role="status" aria-live="polite"></div>
+  <div class="x-help" id="x-help" aria-hidden="true">Drag to look around · <b>W A S D</b> or arrows to walk · tap the floor to walk there</div>
+  <div class="x-pad" id="x-pad" aria-hidden="true"><div class="x-knob"></div></div>
+  <div class="x-msg" id="x-msg" role="status" aria-live="polite"></div>
+
+  <nav class="x-dir" id="x-dir" aria-label="Level shelves"></nav>
+  <div class="x-way">
+    <div class="x-dots" id="x-dots" role="group" aria-label="Walk to a wall"></div>
+    <p class="x-foot">Leveled readers and decodables <a href="https://mrjkorea.github.io/mrj-readers/">All levels</a></p>
+  </div>
+</div>
+
+<template id="t2d">
+<div class="hud" role="navigation" aria-label="Library controls">
+  <button class="btn" id="btn-home" type="button" aria-label="Home: back to the main hall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span class="lbl">Home</span></button>
+  <span class="sp"></span>
+  <button class="btn" id="btn-surprise" type="button" aria-label="Surprise me: pick a level for me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9zM5 15l.7 1.6L7.3 17.3 5.7 18 5 19.6 4.3 18 2.7 17.3 4.3 16.6z" fill="currentColor"/></svg><span class="lbl">Surprise me</span></button>
+  <button class="btn" id="btn-phonics" type="button" aria-label="Phonics door: decodable books" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V9a6 6 0 0 1 12 0v12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14.5" cy="14" r="1.2" fill="currentColor"/></svg><span class="lbl">Phonics</span></button>
+  <button class="btn" id="btn-sound" type="button" aria-pressed="false" aria-label="Sound is off. Turn sound on"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="2"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="lbl">Sound off</span></button>
+</div>
+
+<main class="stage" id="stage">
+  <h1 class="sr">Mr. Jay's Library</h1>
+  <div class="track" id="track">
+    <section class="panel hall" id="p-hall" aria-label="Main hall" data-img="assets/room-hall.webp">
+      <div class="bg"></div>
+      <div class="beam" style="left:38%;top:0;width:40%;height:100%" aria-hidden="true"></div>
+      <div class="glow" style="left:-6%;top:8%;width:30%;height:60%;background:radial-gradient(rgba(255,190,100,.28),transparent 70%)" aria-hidden="true"></div>
+      <div class="glow" style="right:-6%;top:6%;width:30%;height:60%;background:radial-gradient(rgba(255,190,100,.28),transparent 70%);animation-delay:-2.5s" aria-hidden="true"></div>
+      <div class="motes" id="motes" aria-hidden="true"></div>
+      <div class="shade"></div>
+      <div class="scroll">
+        <div class="hallwrap">
+          <p class="title" aria-hidden="true">Mr. Jay's Library</p>
+          <a class="cont" id="cont" href="#wall-1"></a>
+          <p class="under">Pick a level, or ask your teacher which shelf is yours.</p>
+        </div>
+      </div>
+      <div class="hint"><button class="btn" type="button" data-go="1" aria-label="Glide to the shelves">Shelves <span aria-hidden="true">›</span></button></div>
+    </section>
+
+    <section class="panel fire" id="p-fire" aria-label="Fireplace and Zoey">
+      <div class="bg"><div class="scene" id="fire-scene" data-img="assets/room-fireplace.webp">
+        <div class="img"></div>
+        <div class="roomglow" aria-hidden="true"></div>
+        <canvas id="fire" width="200" height="200" aria-hidden="true"></canvas>
+        <div class="stillfire" aria-hidden="true"></div>
+        <div class="sparks" id="sparks" aria-hidden="true"></div>
+        <div class="rugglow" aria-hidden="true"></div>
+        <button class="firebtn" id="firebtn" type="button" aria-label="Fireplace: make the fire flare"></button>
+        <button class="zoey" id="zoey" type="button" data-state="asleep" aria-label="Zoey the dog is asleep. Pet Zoey">
+          <span class="shadow"></span><span class="puff"></span>
+          <span class="body">
+            <img class="sleep" src="assets/zoey-sleep.webp" alt="" width="600" height="397" loading="lazy" decoding="async">
+            <img class="awake" src="assets/zoey-awake.webp" alt="" width="600" height="397" loading="lazy" decoding="async">
+            <img class="blink" src="assets/zoey-blink.webp" alt="" width="600" height="397" loading="lazy" decoding="async">
+            <img class="tail" src="assets/zoey-tail.webp" alt="" loading="lazy" decoding="async" style="left:70.83%;top:64.23%;width:29.17%;height:34.5%">
+          </span>
+        </button>
+        <span class="zzz" aria-hidden="true">z</span>
+        <span class="zoeytag" aria-hidden="true">Zoey</span>
+      </div></div>
+      <div class="shade"></div>
+      <div class="hint left"><button class="btn" type="button" data-go="6" aria-label="Glide back to the shelves"><span aria-hidden="true">‹</span> Shelves</button></div>
+    </section>
+
+    <section class="panel phonics" id="p-phonics" aria-label="Phonics nook" data-img="assets/room-wall.webp">
+      <div class="bg"></div><div class="shade"></div>
+      <div class="scroll" style="justify-content:center">
+        <div class="alcove" data-img="assets/room-phonics.webp">
+          <div class="img"></div>
+          <p class="sign" style="margin:0">Phonics</p>
+          <div class="blocks" id="blocks" role="list" aria-label="Decodable book bands"></div>
+        </div>
+      </div>
+      <div class="hint"><button class="btn" type="button" data-go="0" aria-label="Glide to the main hall">Hall <span aria-hidden="true">›</span></button></div>
+    </section>
+  </div>
+</main>
+
+<div class="live-msg" id="live-msg" role="status" aria-live="polite"></div>
+
+<div class="way">
+  <div class="dots" id="dots" role="group" aria-label="Walls"></div>
+  <p class="foot" style="margin:0">Leveled readers and decodables <a href="https://mrjkorea.github.io/mrj-readers/">All levels</a></p>
+</div>
+
+</template>
+
+<noscript><div style="position:fixed;inset:0;overflow:auto;background:#2a170b;color:#fff6e3;padding:24px;font:18px/1.6 Georgia,serif;z-index:99"><h1>Mr. Jay's Library</h1>
+<p><a href="https://mrjkorea.github.io/mrj-readers-1/">Starter, A, B</a> · <a href="https://mrjkorea.github.io/mrj-readers-2/">C, D, E</a> · <a href="https://mrjkorea.github.io/mrj-readers-3/">F, G, H</a> · <a href="https://mrjkorea.github.io/mrj-readers-4/">I, J, K</a> · <a href="https://mrjkorea.github.io/mrj-readers-5/">L, M, N</a> · <a href="https://mrjkorea.github.io/mrj-readers-6/">O, P, Q</a> · <a href="https://mrjkorea.github.io/mrj-readers-7/">R, S, T</a> · <a href="https://mrjkorea.github.io/mrj-readers-8/">U, V</a> · <a href="https://mrjkorea.github.io/mrj-readers-9/">W, X</a> · <a href="https://mrjkorea.github.io/mrj-readers-11/">Y, Z</a> · <a href="https://mrjkorea.github.io/mrj-readers-10/">Advanced</a></p>
+<p>Phonics: <a href="https://mrjkorea.github.io/mrj-decodable-try/">1–20</a> · <a href="https://mrjkorea.github.io/mrj-decodable-try-21/">21–40</a> · <a href="https://mrjkorea.github.io/mrj-decodable-try-41/">41–60</a> · <a href="https://mrjkorea.github.io/mrj-decodable-try-61/">61–80</a> · <a href="https://mrjkorea.github.io/mrj-decodable-try-81/">81–100</a></p></div></noscript>
+
+<script>
+/* Pick the room: real 3D with WebGL, or the painted 2D room when WebGL is missing or reduced motion is asked for. */
+(function () {
+  var D = document, done2d = false;
+  function add(src, ok, bad) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; D.body.appendChild(s); }
+  window.MRJ_FALLBACK = function () {
+    if (done2d) return; done2d = true;
+    D.documentElement.classList.add('mode-2d');
+    var ui = D.getElementById('ui3d'); if (ui) ui.parentNode.removeChild(ui);
+    var t = D.getElementById('t2d'); D.body.insertBefore(t.content.cloneNode(true), D.body.firstChild);
+    var l = D.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/library-2d.css'; D.head.appendChild(l);
+    add('assets/library-2d.js');
+  };
+  var reduce = false, gl = false;
+  try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  try { var c = D.createElement('canvas'); gl = !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
+  if (/[?&]mode=2d/.test(location.search)) gl = false;
+  if (!gl || reduce) { window.MRJ_FALLBACK(); return; }
+  D.documentElement.classList.add('mode-3d');
+  add('assets/three.min.js', function () { add('assets/library3d.js', null, window.MRJ_FALLBACK); }, window.MRJ_FALLBACK);
+})();
+</script>
+</body>
+</html>
