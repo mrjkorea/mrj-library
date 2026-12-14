@@ -7,12 +7,12 @@
   /* ================= data ================= */
   var SITE = function (n) { return 'https://mrjkorea.github.io/mrj-readers-' + n + '/'; };
   var L = [
-    ['aa','Starter',1,45,'Starter'],['A','Level A',1,45,'Beginner'],['B','Level B',1,45,'Beginner'],['C','Level C',2,45,'Beginner'],['D','Level D',2,37,'Beginner'],
-    ['E','Level E',2,45,'Growing'],['F','Level F',3,45,'Growing'],['G','Level G',3,45,'Growing'],['H','Level H',3,45,'Growing'],['I','Level I',4,45,'Growing'],
-    ['J','Level J',4,45,'Growing'],['K','Level K',4,40,'Growing'],['L','Level L',5,39,'Growing'],['M','Level M',5,38,'Growing'],['N','Level N',5,40,'Growing'],
-    ['O','Level O',6,40,'Fluent'],['P','Level P',6,40,'Fluent'],['Q','Level Q',6,33,'Fluent'],['R','Level R',7,38,'Fluent'],['S','Level S',7,40,'Fluent'],
-    ['T','Level T',7,40,'Fluent'],['U','Level U',8,40,'Fluent'],['V','Level V',8,40,'Fluent'],['W','Level W',9,40,'Fluent'],['X','Level X',9,40,'Fluent'],
-    ['Y','Level Y',11,40,'Fluent'],['Z','Level Z',11,40,'Fluent'],['ADV','Advanced',10,70,'Advanced']
+    ['aa','Starter',1,50,'Starter'],['A','Level A',1,50,'Beginner'],['B','Level B',1,50,'Beginner'],['C','Level C',2,50,'Beginner'],['D','Level D',2,50,'Beginner'],
+    ['E','Level E',2,50,'Growing'],['F','Level F',3,50,'Growing'],['G','Level G',3,50,'Growing'],['H','Level H',3,50,'Growing'],['I','Level I',4,50,'Growing'],
+    ['J','Level J',4,50,'Growing'],['K','Level K',4,50,'Growing'],['L','Level L',5,50,'Growing'],['M','Level M',5,50,'Growing'],['N','Level N',5,50,'Growing'],
+    ['O','Level O',6,50,'Fluent'],['P','Level P',6,50,'Fluent'],['Q','Level Q',6,50,'Fluent'],['R','Level R',7,50,'Fluent'],['S','Level S',7,50,'Fluent'],
+    ['T','Level T',7,50,'Fluent'],['U','Level U',8,50,'Fluent'],['V','Level V',8,50,'Fluent'],['W','Level W',9,50,'Fluent'],['X','Level X',9,50,'Fluent'],
+    ['Y','Level Y',11,50,'Fluent'],['Z','Level Z',11,50,'Fluent'],['ADV','Advanced',10,100,'Advanced']
   ].map(function (a, i) { return { code: a[0], name: a[1], n: a[2], count: a[3], stage: a[4], i: i, href: a[0] === 'ADV' ? SITE(10) : SITE(a[2]) + '#lv-' + a[0] }; });
   var BY = {}; L.forEach(function (l) { BY[l.code] = l; }); BY.Z1 = BY.Z2 = BY.ADV;
   var STOPS = [[124,196,127],[242,211,91],[242,154,74],[239,122,107],[63,167,160],[90,95,196],[31,58,138]];
