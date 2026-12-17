@@ -143,7 +143,20 @@
   if (/[?&]mode=2d/.test(location.search)) gl = false;
   if (!gl || reduce) { window.MRJ_FALLBACK(); return; }
   D.documentElement.classList.add('mode-3d');
-  add('assets/three.min.js', function () { add('assets/library3d.js', null, window.MRJ_FALLBACK); }, window.MRJ_FALLBACK);
+  add('assets/three.min.js', function () {
+    var scripts = ['shaders/CopyShader','shaders/LuminosityHighPassShader',
+      'postprocessing/Pass','postprocessing/ShaderPass','postprocessing/MaskPass',
+      'postprocessing/EffectComposer','postprocessing/RenderPass','postprocessing/UnrealBloomPass'];
+    function room() { add('assets/library3d.js', null, window.MRJ_FALLBACK); }
+    function next() {
+      if (!scripts.length) return room();
+      add('assets/vendor/' + scripts.shift() + '.js', next, room);
+    }
+    if (Math.min(innerWidth, innerHeight) < 700 || matchMedia('(pointer: coarse)').matches ||
+        'ontouchstart' in window || /[?&]lite=1/.test(location.search) ||
+        navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2) room();
+    else next();
+  }, window.MRJ_FALLBACK);
 })();
 </script>
 </body>

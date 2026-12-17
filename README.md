@@ -4,11 +4,11 @@ A warm, wood-and-gold 3D library that a child can walk around in freely. Every r
 
 ## What a child sees
 1. **The entrance.** The room is behind a Continue card titled *Mr. Jay's Library*. Signed out, the card says *Choose a shelf to start* and *Your place is kept when you sign in.* Under it is *Pick a level, or ask your teacher which shelf is yours.* Pressing **Enter the library** (or clicking the room) tucks the card away. **Home** brings it back.
-2. **The hall.** Arched windows let in sunbeams with floating dust. There are ceiling beams, a big rug, two armchairs, a reading table, floor lamps, sconces and plants.
+2. **The hall.** A coffered walnut ceiling, green patterned walls and walnut wainscot. Three arched windows open onto a sunset, with curtains and warm sunbeams. A Persian rug, two tufted leather wingback chairs, a reading table, floor lamps, sconces and plants fill the room. Gilt-framed pictures (a sunset lake and an autumn valley) hang by the fireplace.
 3. **The bookcases.** Each of the 28 levels (Starter, A–Z, Advanced) sits in its own bay, separated by dividers. Each bay has a carved plaque showing the level name, its stage, its book count and a color ribbon. The bays hold rows of 3D books, plus 4–6 real covers shown face-out on the middle shelf. Pointing at a bay (or focusing it with the keyboard) lights it up and shows a tooltip. A click opens that level. On a touch screen, the first tap shows "Tap again to open" and the second tap opens it.
 4. **The fireplace.** It sits on its own recessed stone hearth on the right wall and always burns. Clicking it makes it flare up for a moment.
 5. **Zoey**, Mr. Jay's soft-coated wheaten terrier, sleeps on her own braided rug and bed in the front-right corner. She is about 4.4 m from the fire and never in front of it. Her brass **Zoey** name sign stands beside her. While she sleeps she breathes. Click her and she lifts her head toward you, blinks, perks her ears, thumps her tail twice, looks at you for about 2 seconds, sighs and goes back to sleep. This happens once per click and never loops. If sound is on she gives one woof.
-6. **The Phonics nook.** An arched alcove on the left wall holds five letter-block spines (a, e, i, o, u) for decodable books 1–20, 21–40, 41–60, 61–80 and 81–100.
+6. **The Phonics nook.** An arched alcove on the left wall holds five letter-block spines (a, e, i, o, u) for decodable books 1–20, 21–40, 41–60, 61–80 and 81–100. On the bench below are three piped cushions and a small stack of readers.
 
 ## Controls
 - **Walk:** W A S D or the arrow keys. **Look:** drag with the mouse or a finger. **Walk to a spot:** click or tap the floor.
@@ -44,9 +44,22 @@ virtual-library/
     ├── books-data.js      1,185 books from books-frozen-2026-12-12.csv (for the Continue card)
     ├── room-*.webp        paintings used by the 2D version
     ├── zoey-*.webp        Zoey cut-outs used by the 2D version
-    └── covers/wall-1.webp … wall-6.webp   real cover sheets (face-out covers in 3D, wall covers in 2D)
+    ├── vendor/            three.js r147 post-processing, classic scripts, no CDN
+    │   ├── postprocessing/   EffectComposer, RenderPass, UnrealBloomPass, ShaderPass, MaskPass, Pass
+    │   └── shaders/          CopyShader, LuminosityHighPassShader
+    └── covers/
+        ├── wall-1.webp … wall-6.webp   real cover sheets (face-out covers in 3D, wall covers in 2D)
+        └── local-sheets.js            the same sheets as a classic script, for file://
 ```
-Add `?mode=2d` to the address to see the 2D version on purpose.
+Add `?mode=2d` to the address to see the 2D version on purpose. Add `?lite=1` to force the lighter 3D picture (no bloom, no shadows).
+
+## Picture quality
+The 3D room picks a quality on its own.
+
+- **High** is the desktop path (WebGL2, a screen that is not small or coarse). It draws the room into a float buffer, then a soft bloom and a warm grade. The passes are the vendored three.js r147 scripts in `assets/vendor/` (EffectComposer, RenderPass, UnrealBloomPass, and the shader passes they need). Shadows are a single modest map. Nothing is loaded from a CDN.
+- **Light** is used on a phone, on a short screen, on a coarse pointer, and whenever the address has `?lite=1`. It is the same room without bloom or shadows.
+- **`?mode=2d`** takes the 3D room away and shows the painted fallback instead.
+- **`file://`** still works. Double-click `index.html`. The page uses classic scripts only (no modules, no build). Face-out covers on that path come from `assets/covers/local-sheets.js`, so the browser does not block them.
 
 ## The 16 links (all open in the same tab)
 Level sites (a plaque links to `<site>#lv-<code>`):
@@ -88,7 +101,8 @@ Other absolute addresses:
 | Asset | Source |
 |---|---|
 | three.min.js | Three.js r147 from the official npm package (MIT) |
-| 3D room, bookcases, books, fire, Zoey, furniture | Built in code in library3d.js (procedural canvas textures for wood, plaster, stone, rugs and fur; shader flames; instanced books) |
+| assets/vendor/ | three.js r147 post-processing examples (EffectComposer, RenderPass, UnrealBloomPass and their passes), MIT, vendored as classic scripts |
+| 3D room, bookcases, books, fire, Zoey, furniture, framed pictures | Built in code in library3d.js (procedural canvas textures for wood, plaster, stone, rugs, fur and the gilt pictures; shader flames; instanced books) |
 | covers/wall-1…6.webp | Real book covers from the reader sites, shrunk and packed into one sheet per wall with Pillow |
 | room-*.webp, zoey-*.webp (2D version) | Generated with Grok Bot image generation, compressed to WebP with Pillow |
 | books-data.js | Generated from `My Drive/Leveled Readers/books-frozen-2026-12-12.csv` |
@@ -99,4 +113,4 @@ Other absolute addresses:
 - **Still mode:** if WebGL is missing or the device asks for reduced motion, the page shows the 2D library instead (all links work, no black screen). If JavaScript is off, a plain list of links is shown.
 - Touch targets are at least 44 px and text is at least 16 px. Tested at a 390×844 phone size, a 768×1024 iPad size and 200% zoom.
 - No cookies, trackers, analytics or third-party fonts. It never asks a child to sign in.
-- Covers need the page to be served over http(s) (GitHub Pages is fine). When the file is opened directly from a folder, the browser blocks the cover images in WebGL, so the face-out spots show plain books. Everything else works.
+- Over http(s) the face-out covers load from `assets/covers/wall-1.webp` … `wall-6.webp` after the first frame. Opened as `file://`, the same sheets load from `assets/covers/local-sheets.js` instead, so WebGL is not blocked. Both paths show the covers.
